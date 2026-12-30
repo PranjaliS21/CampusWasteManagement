@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+backend/venv/
+__pycache__/
+*.pyc
+
+# Environment Files
+.env
+backend/.env
+frontend/.env
+*.env.local
+
+# Vite Build Output
+dist/
+dist-ssr/
+*.local
+
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+backend/tok.txt
+*token*.txt
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
