@@ -74,7 +74,7 @@ cd c:\Users\Pranjali\Desktop\CampusManagement
    ```ini
    FLASK_ENV=development
    FLASK_DEBUG=1
-   SECRET_KEY=campuscare_super_secret_jwt_key_2026
+   SECRET_KEY=change-me-to-a-long-random-secret
 
    # MySQL settings (set your local root password):
    DB_USER=root

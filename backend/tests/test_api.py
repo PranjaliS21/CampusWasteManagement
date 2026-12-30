@@ -34,11 +34,11 @@ class CampusCareTestCase(unittest.TestCase):
             seed_database_if_empty(cls.app)
 
             admin = User(name='Nagaraj Kalathooru', email='kalathooru.mech@side-edu.in', role='admin', department='Administration')
-            admin.set_password('Kalathooru@Admin2026')
+            admin.set_password(os.environ.get('TEST_ADMIN_PASSWORD', 'TestAdminPassword123'))
             super_admin = User(name='Pranjali', email='pranjali.24ad028@sode-edu.in', role='super_admin', department='Principal Office')
-            super_admin.set_password('Pranjali@SuperAdmin2026')
+            super_admin.set_password(os.environ.get('TEST_SUPER_PASSWORD', 'TestSuperPassword123'))
             staff_user = User(name='Dinesh Poojary', email='dinesh.poojary@sode-edu.in', role='staff', department='Electrical Works')
-            staff_user.set_password('Dinesh@Maintenance2026')
+            staff_user.set_password(os.environ.get('TEST_STAFF_PASSWORD', 'TestStaffPassword123'))
             staff_user2 = User(name='Arun Kumar', email='arun.test@sode-edu.in', role='staff', department='Plumbing Services')
             staff_user2.set_password('Arun@Staff2026')
             student = User(name='Test Student', email='student.one@gmail.com', role='student', department='CSE')
@@ -78,9 +78,9 @@ class CampusCareTestCase(unittest.TestCase):
             r = cls.client.post('/api/auth/login', json={'email': email, 'password': pwd})
             return {'Authorization': f"Bearer {r.get_json()['token']}"}
 
-        cls.admin_headers = _tok('kalathooru.mech@side-edu.in', 'Kalathooru@Admin2026')
-        cls.super_headers = _tok('pranjali.24ad028@sode-edu.in', 'Pranjali@SuperAdmin2026')
-        cls.staff_headers = _tok('dinesh.poojary@sode-edu.in', 'Dinesh@Maintenance2026')
+        cls.admin_headers = _tok('kalathooru.mech@side-edu.in', os.environ.get('TEST_ADMIN_PASSWORD', 'TestAdminPassword123'))
+        cls.super_headers = _tok('pranjali.24ad028@sode-edu.in', os.environ.get('TEST_SUPER_PASSWORD', 'TestSuperPassword123'))
+        cls.staff_headers = _tok('dinesh.poojary@sode-edu.in', os.environ.get('TEST_STAFF_PASSWORD', 'TestStaffPassword123'))
         cls.staff2_headers = _tok('arun.test@sode-edu.in', 'Arun@Staff2026')
         cls.student_headers = _tok('student.one@gmail.com', 'Student@123')
         cls.student2_headers = _tok('student.two@gmail.com', 'Student@123')

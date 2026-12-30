@@ -1,13 +1,16 @@
 """End-to-end test of change-password and forgot/reset-password flows."""
+import os
 import requests
 
 BASE = 'http://127.0.0.1:5000/api'
+ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'kalathooru.mech@side-edu.in')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
 
 
 def main():
     # 1. Login as admin
     r = requests.post(f'{BASE}/auth/login', json={
-        'email': 'kalathooru.mech@side-edu.in', 'password': 'Kalathooru@Admin2026'})
+        'email': ADMIN_EMAIL, 'password': ADMIN_PASSWORD})
     assert r.status_code == 200, r.text
     token = r.json()['token']
     h = {'Authorization': f'Bearer {token}'}
@@ -15,7 +18,7 @@ def main():
 
     # 2. Change password
     r = requests.post(f'{BASE}/auth/change-password', headers=h, json={
-        'current_password': 'Kalathooru@Admin2026',
+        'current_password': ADMIN_PASSWORD,
         'new_password': 'NewSecure123',
         'confirm_password': 'NewSecure123'})
     assert r.status_code == 200, r.text
@@ -23,19 +26,19 @@ def main():
 
     # 3. Old password must now fail
     r = requests.post(f'{BASE}/auth/login', json={
-        'email': 'kalathooru.mech@side-edu.in', 'password': 'Kalathooru@Admin2026'})
+        'email': ADMIN_EMAIL, 'password': ADMIN_PASSWORD})
     assert r.status_code == 401, r.text
     print('PASS old password rejected')
 
     # 4. Login with new password
     r = requests.post(f'{BASE}/auth/login', json={
-        'email': 'kalathooru.mech@side-edu.in', 'password': 'NewSecure123'})
+        'email': ADMIN_EMAIL, 'password': 'NewSecure123'})
     assert r.status_code == 200, r.text
     print('PASS new password login')
 
     # 5. Forgot password -> dev link (SMTP unconfigured)
     r = requests.post(f'{BASE}/auth/forgot-password', json={
-        'email': 'kalathooru.mech@side-edu.in'})
+        'email': ADMIN_EMAIL})
     assert r.status_code == 200, r.text
     reset_link = r.json().get('dev_reset_link')
     assert reset_link, r.text
@@ -62,7 +65,7 @@ def main():
 
     # 9. Login with the reset password
     r = requests.post(f'{BASE}/auth/login', json={
-        'email': 'kalathooru.mech@side-edu.in', 'password': 'ResetPass99'})
+        'email': ADMIN_EMAIL, 'password': 'ResetPass99'})
     assert r.status_code == 200, r.text
     print('PASS login with reset password')
 
@@ -71,18 +74,18 @@ def main():
     r = requests.post(f'{BASE}/auth/change-password', headers={
         'Authorization': f'Bearer {token2}'}, json={
         'current_password': 'ResetPass99',
-        'new_password': 'Kalathooru@Admin2026',
-        'confirm_password': 'Kalathooru@Admin2026'})
+        'new_password': ADMIN_PASSWORD,
+        'confirm_password': ADMIN_PASSWORD})
     assert r.status_code == 200, r.text
     print('PASS password restored to original')
 
     # 11. Weak passwords rejected
     r = requests.post(f'{BASE}/auth/login', json={
-        'email': 'kalathooru.mech@side-edu.in', 'password': 'Kalathooru@Admin2026'})
+        'email': ADMIN_EMAIL, 'password': ADMIN_PASSWORD})
     token3 = r.json()['token']
     r = requests.post(f'{BASE}/auth/change-password', headers={
         'Authorization': f'Bearer {token3}'}, json={
-        'current_password': 'Kalathooru@Admin2026',
+        'current_password': ADMIN_PASSWORD,
         'new_password': 'short',
         'confirm_password': 'short'})
     assert r.status_code == 400, r.text

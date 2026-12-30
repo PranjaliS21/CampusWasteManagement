@@ -1,4 +1,5 @@
 """Role-based authorization checks across all three account types."""
+import os
 import requests
 
 BASE = 'http://127.0.0.1:5000/api'
@@ -11,9 +12,9 @@ def login(email, password):
 
 
 def main():
-    admin_h = login('kalathooru.mech@side-edu.in', 'Kalathooru@Admin2026')
-    staff_h = login('dinesh.poojary@sode-edu.in', 'Dinesh@Maintenance2026')
-    super_h = login('pranjali.24ad028@sode-edu.in', 'Pranjali@SuperAdmin2026')
+    admin_h = login(os.environ.get('ADMIN_EMAIL', 'admin@example.com'), os.environ.get('ADMIN_PASSWORD', ''))
+    staff_h = login(os.environ.get('MAINTENANCE_STAFF_EMAIL', 'staff@example.com'), os.environ.get('MAINTENANCE_STAFF_PASSWORD', ''))
+    super_h = login(os.environ.get('SUPER_ADMIN_EMAIL', 'super@example.com'), os.environ.get('SUPER_ADMIN_PASSWORD', ''))
 
     # 1. Staff blocked from admin-only priority update
     r = requests.patch(f'{BASE}/complaints/CW001/priority', headers=staff_h, json={'priority': 'Low'})

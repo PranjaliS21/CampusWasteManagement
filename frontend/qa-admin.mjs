@@ -4,7 +4,7 @@ export default async function run(page, ui) {
 
   // Login as ADMIN (institutional account credentials come from env/seeded data)
   await page.locator("#login-email").fill(process.env.QA_ADMIN_EMAIL || "kalathooru.mech@side-edu.in");
-  await page.locator("#login-password").fill(process.env.QA_ADMIN_PASSWORD || "Kalathooru@Admin2026");
+  await page.locator("#login-password").fill(process.env.QA_ADMIN_PASSWORD || "");
   await page.locator("button[type=submit]").click();
   await page.waitForTimeout(3000);
   out.adminIn = await page
